@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FullStack Academy | Zero to Professional Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080b10;
+    --bg2: #0d1117;
+    --bg3: #111820;
+    --surface: #151d27;
+    --border: #1e2d3d;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #e2eaf4;
+    --muted: #7a8fa6;
+    --heading-font: 'Syne', sans-serif;
+    --body-font: 'DM Sans', sans-serif;
+    --mono-font: 'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body-font);
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(120px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(0,229,255,.07); top: -100px; right: -200px; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(124,58,237,.08); top: 200px; left: -150px; }
+  .orb-3 { width: 400px; height: 400px; background: rgba(16,185,129,.06); top: 600px; right: 100px; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 68px;
+    background: rgba(8,11,16,.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--heading-font); font-weight: 800; font-size: 1.2rem; color: var(--text); letter-spacing: -.5px; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent); color: #000; font-weight: 700;
+    font-family: var(--heading-font); font-size: .85rem;
+    padding: 10px 24px; border-radius: 8px; text-decoration: none;
+    letter-spacing: .3px; transition: opacity .2s, transform .15s;
+  }
+  .nav-cta:hover { opacity: .88; transform: translateY(-1px); }
+
+  section { position: relative; z-index: 1; }
+
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 48px 80px;
+    overflow: hidden;
+  }
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    width: 100%;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,229,255,.08); border: 1px solid rgba(0,229,255,.2);
+    color: var(--accent); font-size: .8rem; font-weight: 600;
+    padding: 6px 14px; border-radius: 99px; margin-bottom: 28px;
+    font-family: var(--mono-font); letter-spacing: .5px;
+    animation: fadeUp .7s ease both;
+  }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.4; transform:scale(1.4); } }
+
+  h1 {
+    font-family: var(--heading-font); font-weight: 800; font-size: clamp(2.4rem,4.5vw,4rem);
+    line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 24px;
+    animation: fadeUp .7s .1s ease both;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub {
+    color: var(--muted); font-size: 1.05rem; max-width: 500px; margin-bottom: 40px;
+    line-height: 1.75; animation: fadeUp .7s .2s ease both;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp .7s .3s ease both; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #000; font-weight: 800;
+    font-family: var(--heading-font); font-size: 1rem;
+    padding: 16px 32px; border-radius: 10px; text-decoration: none;
+    transition: transform .15s, box-shadow .2s;
+    box-shadow: 0 0 30px rgba(0,229,255,.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,229,255,.4); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: transparent; color: var(--text); font-weight: 600;
+    font-family: var(--heading-font); font-size: 1rem;
+    padding: 16px 28px; border-radius: 10px; text-decoration: none;
+    border: 1px solid var(--border); transition: border-color .2s, background .2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: rgba(0,229,255,.05); }
+
+  .hero-visual { animation: fadeUp .7s .25s ease both; }
+  .code-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,.5);
+  }
+  .code-header {
+    background: var(--bg3); padding: 14px 18px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; } .dot-y { background: #ffbd2e; } .dot-g { background: #27c93f; }
+  .code-filename { color: var(--muted); font-size: .8rem; font-family: var(--mono-font); margin-left: 8px; }
+  .code-body { padding: 28px 24px; font-family: var(--mono-font); font-size: .88rem; line-height: 1.9; }
+  .ck { color: #bb9af7; } .cv { color: var(--accent); } .cf { color: #7dcfff; } .cs { color: #9ece6a; } .cm { color: #565f89; }
+
+  .stats-row { display: flex; gap: 40px; margin-top: 48px; flex-wrap: wrap; animation: fadeUp .7s .4s ease both; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num { font-family: var(--heading-font); font-weight: 800; font-size: 1.8rem; color: var(--text); letter-spacing: -1px; }
+  .stat-num span { color: var(--accent); }
+  .stat-label { color: var(--muted); font-size: .82rem; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  #content { padding: 100px 48px; }
+  .section-tag {
+    font-family: var(--mono-font); font-size: .75rem; letter-spacing: 2px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 16px; opacity: .85;
+  }
+  h2 {
+    font-family: var(--heading-font); font-weight: 800; font-size: clamp(2rem,3.5vw,3rem);
+    line-height: 1.15; letter-spacing: -1px; margin-bottom: 16px;
+  }
+  h2 em { font-style: normal; color: var(--accent); }
+  .section-sub { color: var(--muted); max-width: 540px; font-size: 1rem; margin-bottom: 56px; }
+
+  .features-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 24px;
+  }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    transition: border-color .25s, transform .25s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,.04), transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .feature-card:hover { border-color: rgba(0,229,255,.35); transform: translateY(-4px); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon { width: 48px; height: 48px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .fi-1 { background: rgba(0,229,255,.12); } .fi-2 { background: rgba(124,58,237,.15); } .fi-3 { background: rgba(16,185,129,.12); }
+  .fi-4 { background: rgba(245,158,11,.12); } .fi-5 { background: rgba(239,68,68,.12); } .fi-6 { background: rgba(59,130,246,.12); }
+  .feature-card h3 { font-family: var(--heading-font); font-weight: 700; font-size: 1.1rem; margin-bottom: 10px; letter-spacing: -.3px; }
+  .feature-card p { color: var(--muted); font-size: .9rem; line-height: 1.65; }
+
+  #curriculum { padding: 100px 48px; background: var(--bg2); }
+  .curriculum-inner { max-width: 900px; margin: 0 auto; }
+  .curriculum-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; flex-wrap: wrap; gap: 24px; }
+  .curriculum-meta { display: flex; gap: 24px; }
+  .cmeta { background: var(--surface); border: 1px solid var(--border); padding: 10px 20px; border-radius: 10px; text-align: center; }
+  .cmeta-num { font-family: var(--heading-font); font-weight: 800; font-size: 1.4rem; color: var(--accent); }
+  .cmeta-label { color: var(--muted); font-size: .78rem; }
+
+  .modules { display: flex; flex-direction: column; gap: 16px; }
+  .module { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .module-header { padding: 22px 28px; display: flex; align-items: center; gap: 20px; cursor: pointer; transition: background .2s; }
+  .module-header:hover { background: rgba(255,255,255,.02); }
+  .module-num { font-family: var(--mono-font); font-size: .8rem; color: var(--accent); background: rgba(0,229,255,.1); padding: 4px 10px; border-radius: 6px; flex-shrink: 0; }
+  .module-title { font-family: var(--heading-font); font-weight: 700; font-size: 1rem; flex: 1; }
+  .module-meta { color: var(--muted); font-size: .82rem; flex-shrink: 0; }
+  .module-toggle { color: var(--muted); font-size: 1.2rem; flex-shrink: 0; transition: transform .25s; }
+  .module.open .module-toggle { transform: rotate(45deg); }
+  .module-body { max-height: 0; overflow: hidden; transition: max-height .35s ease; border-top: 0px solid var(--border); }
+  .module.open .module-body { max-height: 300px; border-top: 1px solid var(--border); }
+  .module-topics { padding: 20px 28px 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .topic-tag { background: var(--bg3); border: 1px solid var(--border); color: var(--muted); font-size: .82rem; padding: 5px 13px; border-radius: 99px; font-family: var(--mono-font); }
+
+  #testimonials { padding: 100px 48px; }
+  .testimonials-inner { max-width: 1200px; margin: 0 auto; }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 56px; }
+  .tcard {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    display: flex; flex-direction: column; gap: 20px;
+    transition: border-color .25s, transform .25s;
+  }
+  .tcard:hover { border-color: rgba(0,229,255,.25); transform: translateY(-4px); }
+  .tcard:nth-child(2) { margin-top: 24px; }
+  .tcard:nth-child(5) { margin-top: 24px; }
+  .stars { color: #fbbf24; letter-spacing: 2px; font-size: .9rem; }
+  .tcard p { color: var(--muted); font-size: .92rem; line-height: 1.7; flex: 1; }
+  .tcard p em { color: var(--text); font-style: normal; font-weight: 500; }
+  .tauthor { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--heading-font); font-weight: 800; font-size: .85rem; flex-shrink: 0; }
+  .av-1 { background: linear-gradient(135deg,#06b6d4,#7c3aed); }
+  .av-2 { background: linear-gradient(135deg,#10b981,#0ea5e9); }
+  .av-3 { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+  .av-4 { background: linear-gradient(135deg,#8b5cf6,#ec4899); }
+  .av-5 { background: linear-gradient(135deg,#3b82f6,#10b981); }
+  .av-6 { background: linear-gradient(135deg,#f97316,#facc15); }
+  .aname { font-weight: 600; font-size: .9rem; }
+  .arole { color: var(--muted); font-size: .78rem; }
+
+  #pricing { padding: 100px 48px; background: var(--bg2); }
+  .pricing-inner { max-width: 600px; margin: 0 auto; text-align: center; }
+  .pricing-inner h2, .pricing-inner .section-tag, .pricing-inner .section-sub { text-align: center; margin-left: auto; margin-right: auto; }
+  .pricing-card {
+    background: var(--surface); border: 1px solid rgba(0,229,255,.3);
+    border-radius: 24px; padding: 48px; margin-top: 48px; position: relative;
+    box-shadow: 0 0 80px rgba(0,229,255,.08);
+  }
+  .pricing-badge-top {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #000; font-size: .75rem; font-weight: 800;
+    font-family: var(--heading-font); padding: 6px 20px; border-radius: 99px;
+    letter-spacing: .5px; white-space: nowrap;
+  }
+  .pricing-card h3 { font-family: var(--heading-font); font-weight: 800; font-size: 1.4rem; margin-bottom: 24px; }
+  .price-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
+  .price-old { color: var(--muted); font-size: 1.3rem; text-decoration: line-through; }
+  .price-discount { background: rgba(16,185,129,.15); color: var(--accent3); font-size: .8rem; font-weight: 700; font-family: var(--mono-font); padding: 4px 10px; border-radius: 6px; }
+  .price-main { font-family: var(--heading-font); font-weight: 800; font-size: 4rem; letter-spacing: -2px; line-height: 1; color: var(--text); }
+  .price-main sup { font-size: 1.6rem; vertical-align: top; margin-top: 8px; }
+  .price-type { color: var(--muted); font-size: .88rem; margin-bottom: 6px; }
+  .price-installment { color: var(--muted); font-size: .85rem; margin-bottom: 36px; }
+  .btn-buy {
+    display: block; width: 100%;
+    background: var(--accent); color: #000; font-weight: 800;
+    font-family: var(--heading-font); font-size: 1.1rem;
+    padding: 18px; border-radius: 12px; text-decoration: none;
+    transition: transform .15s, box-shadow .2s; margin-bottom: 16px;
+    box-shadow: 0 0 40px rgba(0,229,255,.3);
+  }
+  .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(0,229,255,.45); }
+  .guarantee { color: var(--muted); font-size: .82rem; margin-bottom: 36px; }
+  .guarantee span { color: var(--accent3); }
+  .pricing-divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .includes-title { font-family: var(--heading-font); font-weight: 700; font-size: 1rem; margin-bottom: 20px; text-align: left; }
+  .includes-list { list-style: none; text-align: left; }
+  .includes-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: .9rem; color: var(--muted); }
+  .includes-list li:last-child { border-bottom: none; }
+  .check { color: var(--accent3); font-size: 1rem; flex-shrink: 0; }
+  .payments { display: flex; justify-content: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .pay-tag { background: var(--bg3); border: 1px solid var(--border); color: var(--muted); font-size: .78rem; padding: 6px 14px; border-radius: 8px; font-family: var(--mono-font); }
+
+  #faq { padding: 100px 48px; }
+  .faq-inner { max-width: 780px; margin: 0 auto; }
+  .faq-items { margin-top: 48px; display: flex; flex-direction: column; gap: 12px; }
+  .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .faq-q { padding: 22px 28px; cursor: pointer; font-family: var(--heading-font); font-weight: 600; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: background .2s; }
+  .faq-q:hover { background: rgba(255,255,255,.02); }
+  .faq-icon { color: var(--accent); font-size: 1.4rem; flex-shrink: 0; transition: transform .25s; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height .35s ease; border-top: 0 solid var(--border); }
+  .faq-item.open .faq-a { max-height: 200px; border-top: 1px solid var(--border); }
+  .faq-a p { padding: 20px 28px; color: var(--muted); font-size: .92rem; line-height: 1.75; }
+
+  #cta {
+    padding: 100px 48px; text-align: center;
+    background: linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
+    position: relative; overflow: hidden;
+  }
+  #cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,229,255,.06), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-inner { max-width: 680px; margin: 0 auto; position: relative; z-index: 1; }
+  #cta h2 { font-size: clamp(2rem,4vw,3.2rem); margin-bottom: 20px; }
+  #cta p { color: var(--muted); max-width: 500px; margin: 0 auto 40px; font-size: 1rem; }
+  .cta-notes { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; }
+  .cta-note { color: var(--muted); font-size: .82rem; display: flex; align-items: center; gap: 6px; }
+  .cta-note span { color: var(--accent3); }
+
+  footer {
+    padding: 40px 48px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-logo { font-family: var(--heading-font); font-weight: 800; color: var(--muted); font-size: 1rem; }
+  .footer-logo span { color: var(--accent); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--muted); font-size: .82rem; text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { color: var(--muted); font-size: .8rem; }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 100px 24px 60px; }
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+    #content, #curriculum, #testimonials, #pricing, #faq, #cta, footer { padding-left: 24px; padding-right: 24px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .tcard { margin-top: 0 !important; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Full<span>Stack</span> Academy</div>
+  <div class="nav-links">
+    <a href="#content">Content</a>
+    <a href="#testimonials">Testimonials</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a href="https://buy.stripe.com/test_dRm6oB1ep8y345w2uLcAo00" class="nav-cta">Enroll Now</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="badge"><span class="badge-dot"></span> +500 students graduated &bull; Complete Course</div>
+      <h1>Become a<br/><em>Full Stack Dev</em><br/>from zero to pro</h1>
+      <p class="hero-sub">Master the most in-demand technologies on the market: HTML, CSS, JavaScript, React, Node.js, TypeScript and much more. Learn by building real projects.</p>
+      <div class="hero-actions">
+        <a href="https://buy.stripe.com/test_dRm6oB1ep8y345w2uLcAo00" class="btn-primary">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Enroll now
+        </a>
+        <a href="#content" class="btn-secondary">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>
+          Watch free lesson
+        </a>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><span class="stat-num">200<span>+</span></span><span class="stat-label">Practical lessons</span></div>
+        <div class="stat"><span class="stat-num">100<span>h</span></span><span class="stat-label">Of content</span></div>
+        <div class="stat"><span class="stat-num">6<span>×</span></span><span class="stat-label">Real projects</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="code-card">
+        <div class="code-header">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="code-filename">career.ts</span>
+        </div>
+        <div class="code-body">
+          <div><span class="ck">const</span> <span class="cv">yourCareer</span> = <span class="ck">async</span> () => {</div>
+          <div>&nbsp;&nbsp;<span class="ck">const</span> <span class="cv">skills</span> = <span class="ck">await</span> <span class="cf">learnFullStack</span>();</div>
+          <div>&nbsp;&nbsp;<span class="ck">const</span> <span class="cv">salary</span> = skills.<span class="cf">multiply</span>(<span class="cs">3</span>);</div>
+          <div>&nbsp;&nbsp;<span class="ck">const</span> <span class="cv">portfolio</span> = <span class="ck">await</span> <span class="cf">buildProjects</span>();</div>
+          <div>&nbsp;&nbsp;<span class="ck">return</span> {</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;salary, portfolio,</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;future: <span class="cs">"Guaranteed 🚀"</span></div>
+          <div>&nbsp;&nbsp;};</div>
+          <div>};</div>
+          <br/>
+          <div><span class="cm">// Start today</span></div>
+          <div><span class="cf">yourCareer</span>().<span class="cf">then</span>(<span class="cf">console</span>.log);</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="content">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-tag">// what you will learn</div>
+    <h2>Everything you need to<br/><em>master web development</em></h2>
+    <p class="section-sub">A complete and up-to-date curriculum with the technologies used by the world's biggest companies.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon fi-1">⚡</div>
+        <h3>Modern Front-end</h3>
+        <p>HTML5, CSS3, JavaScript ES6+, React, Next.js and TypeScript to create stunning interfaces.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-2">🔧</div>
+        <h3>Complete Back-end</h3>
+        <p>Node.js, Express, REST APIs, JWT authentication and seamless database integration.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-3">🗄️</div>
+        <h3>Databases</h3>
+        <p>PostgreSQL, MongoDB, Redis and Prisma ORM for efficient and scalable data management.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-4">🚀</div>
+        <h3>Deploy & DevOps</h3>
+        <p>Git, GitHub, Docker, CI/CD and deployment on platforms like Vercel and AWS.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-5">📱</div>
+        <h3>Responsive Design</h3>
+        <p>Tailwind CSS, Sass and mobile-first techniques for apps that look great on any screen.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-6">💼</div>
+        <h3>Real Projects</h3>
+        <p>Build a portfolio with complete projects that impress recruiters and land you the job.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURRICULUM -->
+<section id="curriculum">
+  <div class="curriculum-inner">
+    <div class="curriculum-header">
+      <div>
+        <div class="section-tag">// course content</div>
+        <h2>Complete <em>curriculum</em></h2>
+      </div>
+      <div class="curriculum-meta">
+        <div class="cmeta"><div class="cmeta-num">100+</div><div class="cmeta-label">hours</div></div>
+        <div class="cmeta"><div class="cmeta-num">200+</div><div class="cmeta-label">lessons</div></div>
+      </div>
+    </div>
+    <div class="modules">
+      <div class="module open">
+        <div class="module-header" onclick="toggleModule(this)">
+          <span class="module-num">01</span>
+          <span class="module-title">Module 1: Web Fundamentals</span>
+          <span class="module-meta">24 lessons &bull; 12h</span>
+          <span class="module-toggle">+</span>
+        </div>
+        <div class="module-body">
+          <div class="module-topics">
+            <span class="topic-tag">Semantic HTML5</span>
+            <span class="topic-tag">Advanced CSS3</span>
+            <span class="topic-tag">Flexbox &amp; Grid</span>
+            <span class="topic-tag">Responsiveness</span>
+          </div>
+        </div>
+      </div>
+      <div class="module">
+        <div class="module-header" onclick="toggleModule(this)">
+          <span class="module-num">02</span>
+          <span class="module-title">Module 2: Modern JavaScript</span>
+          <span class="module-meta">36 lessons &bull; 18h</span>
+          <span class="module-toggle">+</span>
+        </div>
+        <div class="module-body">
+          <div class="module-topics">
+            <span class="topic-tag">ES6+ Features</span>
+            <span class="topic-tag">Async/Await</span>
+            <span class="topic-tag">DOM Manipulation</span>
+            <span class="topic-tag">APIs &amp; Fetch</span>
+          </div>
+        </div>
+      </div>
+      <div class="module">
+        <div class="module-header" onclick="toggleModule(this)">
+          <span class="module-num">03</span>
+          <span class="module-title">Module 3: React &amp; Next.js</span>
+          <span class="module-meta">48 lessons &bull; 24h</span>
+          <span class="module-toggle">+</span>
+        </div>
+        <div class="module-body">
+          <div class="module-topics">
+            <span class="topic-tag">Components</span>
+            <span class="topic-tag">Hooks</span>
+            <span class="topic-tag">Global State</span>
+            <span class="topic-tag">Server Components</span>
+          </div>
+        </div>
+      </div>
+      <div class="module">
+        <div class="module-header" onclick="toggleModule(this)">
+          <span class="module-num">04</span>
+          <span class="module-title">Module 4: Node.js &amp; Back-end</span>
+          <span class="module-meta">40 lessons &bull; 20h</span>
+          <span class="module-toggle">+</span>
+        </div>
+        <div class="module-body">
+          <div class="module-topics">
+            <span class="topic-tag">Express.js</span>
+            <span class="topic-tag">REST APIs</span>
+            <span class="topic-tag">JWT Auth</span>
+            <span class="topic-tag">Middleware</span>
+          </div>
+        </div>
+      </div>
+      <div class="module">
+        <div class="module-header" onclick="toggleModule(this)">
+          <span class="module-num">05</span>
+          <span class="module-title">Module 5: Databases</span>
+          <span class="module-meta">32 lessons &bull; 16h</span>
+          <span class="module-toggle">+</span>
+        </div>
+        <div class="module-body">
+          <div class="module-topics">
+            <span class="topic-tag">PostgreSQL</span>
+            <span class="topic-tag">MongoDB</span>
+            <span class="topic-tag">Prisma ORM</span>
+            <span class="topic-tag">Data Modeling</span>
+          </div>
+        </div>
+      </div>
+      <div class="module">
+        <div class="module-header" onclick="toggleModule(this)">
+          <span class="module-num">06</span>
+          <span class="module-title">Module 6: Deploy &amp; DevOps</span>
+          <span class="module-meta">20 lessons &bull; 10h</span>
+          <span class="module-toggle">+</span>
+        </div>
+        <div class="module-body">
+          <div class="module-topics">
+            <span class="topic-tag">Advanced Git</span>
+            <span class="topic-tag">Docker</span>
+            <span class="topic-tag">CI/CD</span>
+            <span class="topic-tag">AWS &amp; Vercel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-inner">
+    <div class="section-tag">// testimonials</div>
+    <h2>What our <em>students say</em></h2>
+    <p class="section-sub">Over 500 students have already transformed their careers with our course.</p>
+    <div class="testimonials-grid">
+      <div class="tcard">
+        <div class="stars">★★★★★</div>
+        <p>In 6 months I went from zero to <em>my first job as a developer</em>. The course is very practical and straight to the point. Highly recommend!</p>
+        <div class="tauthor">
+          <div class="avatar av-1">LM</div>
+          <div><div class="aname">Lucas Mendes</div><div class="arole">Front-end Dev @ Nubank</div></div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="stars">★★★★★</div>
+        <p>The teaching is incredible. <em>I finally understood concepts that seemed impossible.</em> Today I work remotely earning in dollars.</p>
+        <div class="tauthor">
+          <div class="avatar av-2">AS</div>
+          <div><div class="aname">Ana Carolina Silva</div><div class="arole">Full Stack Developer</div></div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="stars">★★★★★</div>
+        <p>The practical projects made all the difference in my portfolio. <em>I landed my dream job</em> thanks to the knowledge I gained here.</p>
+        <div class="tauthor">
+          <div class="avatar av-3">RC</div>
+          <div><div class="aname">Rafael Costa</div><div class="arole">Back-end Dev @ iFood</div></div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="stars">★★★★★</div>
+        <p>Best investment of my career. The support from the community is exceptional. <em>I tripled my salary in 1 year!</em></p>
+        <div class="tauthor">
+          <div class="avatar av-4">JO</div>
+          <div><div class="aname">Juliana Oliveira</div><div class="arole">Tech Lead @ Startup</div></div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="stars">★★★★★</div>
+        <p>I started from absolute zero, without even knowing HTML. Today <em>I earn over $3k/month as a freelancer</em>. It changed my life.</p>
+        <div class="tauthor">
+          <div class="avatar av-5">PH</div>
+          <div><div class="aname">Pedro Henrique</div><div class="arole">International Freelancer</div></div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="stars">★★★★★</div>
+        <p>The Node.js and database module is amazing. <em>I learned things no university teaches.</em> Worth every penny!</p>
+        <div class="tauthor">
+          <div class="avatar av-6">MS</div>
+          <div><div class="aname">Mariana Santos</div><div class="arole">Full Stack Dev @ PicPay</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-inner">
+    <div class="section-tag">// investment</div>
+    <h2>Invest in your <em>future</em></h2>
+    <p class="section-sub">One payment, lifetime access. No monthly fees or hidden charges.</p>
+    <div class="pricing-card">
+      <div class="pricing-badge-top">🔥 Limited-time offer</div>
+      <h3>Complete Full Stack Course</h3>
+      <div class="price-row">
+        <span class="price-old">$149</span>
+        <span class="price-discount">-80%</span>
+      </div>
+      <div class="price-main"><sup>$</sup>30</div>
+      <div class="price-type">one-time payment</div>
+      <div class="price-installment">or 2&times; $15 interest-free</div>
+      <a href="https://buy.stripe.com/test_dRm6oB1ep8y345w2uLcAo00" class="btn-buy">🔒 Secure my spot now</a>
+      <div class="guarantee"><span>✓</span> 7-day guarantee. If you don't like it, we refund your money.</div>
+      <hr class="pricing-divider"/>
+      <div class="includes-title">What's included:</div>
+      <ul class="includes-list">
+        <li><span class="check">✓</span> Lifetime access to the complete course</li>
+        <li><span class="check">✓</span> 200+ practical and up-to-date lessons</li>
+        <li><span class="check">✓</span> 6 complete portfolio projects</li>
+        <li><span class="check">✓</span> Certificate of completion</li>
+        <li><span class="check">✓</span> Exclusive Discord community</li>
+        <li><span class="check">✓</span> Direct support from instructor</li>
+        <li><span class="check">✓</span> Free updates forever</li>
+      </ul>
+      <div class="payments">
+        <span class="pay-tag">💳 Credit Card</span>
+        <span class="pay-tag">🍎 Apple Pay</span>
+        <span class="pay-tag">Google Pay</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="section-tag">// frequently asked questions</div>
+    <h2>Common <em>questions</em></h2>
+    <div class="faq-items">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Do I need to know how to code to take the course?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a"><p>Not at all! The course was designed for complete beginners. We start from the very basics, explaining each concept clearly and practically. No prior knowledge required.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How long do I have to complete the course?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a"><p>Access is lifetime! You can go at your own pace, pause and resume whenever you want. Many students complete it in 3–6 months dedicating a few hours per week.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Is the certificate recognized by the market?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a"><p>Yes! Our certificate is widely recognized. But more important than the certificate are the practical projects you'll build and add to your portfolio — that's what gets you hired.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Will I get a job after the course?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a"><p>The course gives you all the necessary technical skills. We also offer exclusive modules on how to build an attractive portfolio and prepare for technical interviews.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How does the 7-day guarantee work?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a"><p>Simple: if you don't like the course for any reason, just send an email within 7 days of purchase and we'll refund 100% of your money. No questions asked.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Is the content up to date?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a"><p>Yes! We constantly update the course with the latest versions of all technologies. And the best part: you receive all future updates for free, forever.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-inner">
+    <div class="section-tag" style="text-align:center">// get started</div>
+    <h2>Ready to transform your<br/><em>career in tech</em>?</h2>
+    <p>Join over 500 students who have already changed their lives by learning programming from scratch. Your journey starts now.</p>
+    <a href="https://buy.stripe.com/test_dRm6oB1ep8y345w2uLcAo00" class="btn-primary" style="display:inline-flex">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Start now — $30
+    </a>
+    <div class="cta-notes">
+      <span class="cta-note"><span>✓</span> 7-day guarantee</span>
+      <span class="cta-note"><span>✓</span> Lifetime access</span>
+      <span class="cta-note"><span>✓</span> Support included</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Full<span>Stack</span> Academy</div>
+  <div class="footer-links">
+    <a href="#">Terms of Use</a>
+    <a href="#">Privacy</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 FullStack Academy. All rights reserved.</div>
+</footer>
+
+<script>
+  function toggleModule(header) {
+    const module = header.parentElement;
+    const isOpen = module.classList.contains('open');
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('open'));
+    if (!isOpen) module.classList.add('open');
+  }
+
+  function toggleFaq(header) {
+    const item = header.parentElement;
+    item.classList.toggle('open');
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .tcard, .module, .faq-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
